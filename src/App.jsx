@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import profilePhoto from './assets/profile.jpg';
 import {
+  architectureNodes,
   bentoCapabilities,
   certifications,
   education,
+  marqueeItems,
   metrics,
   profile,
   projects,
+  recruiterModes,
   terminalResponses,
 } from './data/portfolioData.js';
 
@@ -14,15 +17,21 @@ const FILTERS = ['All', 'MERN', 'SQL & OOPS', 'DSA & SQL', 'Frontend'];
 
 export default function App() {
   const [theme, setTheme] = useState('dark');
+  const [modeKey, setModeKey] = useState('mern');
   const [scrollPct, setScrollPct] = useState(0);
+  const [pointer, setPointer] = useState({ x: 50, y: 20 });
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
   const [roleIdx, setRoleIdx] = useState(0);
   const [typedRole, setTypedRole] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [activePipe, setActivePipe] = useState(architectureNodes[0].id);
   const [activeFilter, setActiveFilter] = useState('All');
   const [cardModes, setCardModes] = useState({});
   const [copied, setCopied] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
 
   const [termHistory, setTermHistory] = useState([
     { type: 'cmd', text: 'whoami' },
@@ -32,9 +41,18 @@ export default function App() {
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [formStatus, setFormStatus] = useState('');
 
+  const currentMode = recruiterModes[modeKey];
+  const activePipeNode = architectureNodes.find((n) => n.id === activePipe) || architectureNodes[0];
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    setRoleIdx(0);
+    setTypedRole('');
+    setIsDeleting(false);
+  }, [modeKey]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -42,8 +60,18 @@ export default function App() {
       const max = doc.scrollHeight - doc.clientHeight;
       setScrollPct(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
     };
+    const onMouseMove = (e) => {
+      setPointer({
+        x: Math.round((e.clientX / window.innerWidth) * 100),
+        y: Math.round((e.clientY / window.innerHeight) * 100),
+      });
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('mousemove', onMouseMove);
+    };
   }, []);
 
   useEffect(() => {
@@ -53,6 +81,7 @@ export default function App() {
         setCmdOpen((open) => !open);
       } else if (e.key === 'Escape') {
         setCmdOpen(false);
+        setResumeOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -60,24 +89,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const full = profile.roles[roleIdx];
+    const roles = currentMode.roles;
+    const full = roles[roleIdx % roles.length];
+    let pauseTimer;
     const timer = setTimeout(
       () => {
         if (!isDeleting && typedRole.length < full.length) {
           setTypedRole(full.slice(0, typedRole.length + 1));
         } else if (!isDeleting && typedRole.length === full.length) {
-          setTimeout(() => setIsDeleting(true), 1100);
+          pauseTimer = setTimeout(() => setIsDeleting(true), 1000);
         } else if (isDeleting && typedRole.length > 0) {
           setTypedRole(full.slice(0, typedRole.length - 1));
         } else {
           setIsDeleting(false);
-          setRoleIdx((i) => (i + 1) % profile.roles.length);
+          setRoleIdx((i) => (i + 1) % roles.length);
         }
       },
-      isDeleting ? 38 : 68
+      isDeleting ? 35 : 65
     );
-    return () => clearTimeout(timer);
-  }, [typedRole, isDeleting, roleIdx]);
+    return () => {
+      clearTimeout(timer);
+      if (pauseTimer) clearTimeout(pauseTimer);
+    };
+  }, [typedRole, isDeleting, roleIdx, currentMode]);
+
+  const handlePortraitMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: Number((-py * 10).toFixed(2)), ry: Number((px * 10).toFixed(2)) });
+  };
 
   const runCommand = (raw) => {
     const cmd = raw.trim().toLowerCase();
@@ -117,8 +158,14 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const orderedProjects = [...projects].sort((a, b) => {
+    const aPri = currentMode.priorityCategories.includes(a.category) ? 0 : 1;
+    const bPri = currentMode.priorityCategories.includes(b.category) ? 0 : 1;
+    return aPri - bPri;
+  });
+
   const filteredProjects =
-    activeFilter === 'All' ? projects : projects.filter((p) => p.category === activeFilter);
+    activeFilter === 'All' ? orderedProjects : orderedProjects.filter((p) => p.category === activeFilter);
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
@@ -134,6 +181,12 @@ export default function App() {
   return (
     <>
       <div className="scroll-bar" style={{ width: `${scrollPct}%` }} />
+      <div
+        className="spotlight-overlay"
+        style={{
+          background: `radial-gradient(620px circle at ${pointer.x}% ${pointer.y}%, rgba(16, 185, 129, 0.08), transparent 60%)`,
+        }}
+      />
 
       <header className="navbar">
         <div className="container nav-inner">
@@ -142,17 +195,25 @@ export default function App() {
             {profile.brand}
           </a>
 
-          <nav className="nav-links" aria-label="Primary Navigation">
-            <a href="#capabilities">Capabilities</a>
-            <a href="#terminal">Terminal</a>
-            <a href="#projects">Projects</a>
-            <a href="#education">Education</a>
-            <a href="#contact">Contact</a>
-          </nav>
+          <div className="role-switcher" role="group" aria-label="Switch Recruiter Focus">
+            {Object.values(recruiterModes).map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className={modeKey === mode.id ? 'active' : ''}
+                onClick={() => setModeKey(mode.id)}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
 
           <div className="nav-actions">
+            <button type="button" className="kbd-btn" onClick={() => setResumeOpen(true)}>
+              Resume View
+            </button>
             <button type="button" className="kbd-btn" onClick={() => setCmdOpen(true)}>
-              Quick Jump <span>Ctrl+K</span>
+              Ctrl+K
             </button>
             <button
               type="button"
@@ -182,15 +243,18 @@ export default function App() {
                 <span>&gt;_ {typedRole}</span>
                 <span className="cursor" />
               </div>
-              <p className="hero-desc">{profile.summary}</p>
+              <div className="mode-banner">
+                ACTIVE VIEW: {currentMode.label.toUpperCase()} — {currentMode.badge}
+              </div>
+              <p className="hero-desc">{currentMode.summary}</p>
 
               <div className="hero-cta">
-                <a href="#projects" className="btn btn-primary">
-                  Inspect Projects
+                <a href="#pipeline" className="btn btn-primary">
+                  Explore Architecture
                 </a>
-                <a href="#terminal" className="btn btn-outline">
-                  Open Dev Terminal
-                </a>
+                <button type="button" className="btn btn-amber" onClick={() => setResumeOpen(true)}>
+                  Quick Resume Snapshot
+                </button>
                 <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-outline">
                   LinkedIn
                 </a>
@@ -209,26 +273,95 @@ export default function App() {
               </div>
             </div>
 
-            <div className="portrait-wrap">
-              <div className="portrait-glow" />
-              <div className="portrait-card">
-                <span className="portrait-chip">B.E. CSE &apos;25 • 7.06 CGPA</span>
-                <img
-                  src={profilePhoto}
-                  alt="Karthikeyan M studio portrait in black blazer"
-                  className="portrait-img"
-                />
-                <div className="portrait-overlay">
-                  <div>
-                    <strong>{profile.name}</strong>
-                    <span>@{profile.handle}</span>
+            <div
+              className="portrait-stage"
+              onMouseMove={handlePortraitMove}
+              onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+            >
+              <div
+                className="portrait-wrap"
+                style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+              >
+                <div className="portrait-ring" />
+                <div className="portrait-card">
+                  <span className="vf-corner vf-tl" />
+                  <span className="vf-corner vf-tr" />
+                  <span className="vf-corner vf-bl" />
+                  <span className="vf-corner vf-br" />
+                  <span className="portrait-coords">{profile.coords}</span>
+                  <span className="portrait-chip">B.E. CSE &apos;25 • 7.06 CGPA</span>
+                  <img
+                    src={profilePhoto}
+                    alt="Karthikeyan M studio portrait in black blazer"
+                    className="portrait-img"
+                  />
+                  <div className="portrait-overlay">
+                    <div>
+                      <strong>{profile.name}</strong>
+                      <span>@{profile.handle}</span>
+                    </div>
+                    <a href={profile.github} target="_blank" rel="noreferrer" className="cmd-chip">
+                      GitHub ↗
+                    </a>
                   </div>
-                  <a href={profile.github} target="_blank" rel="noreferrer" className="cmd-chip">
-                    GitHub ↗
-                  </a>
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* KINETIC MARQUEE */}
+        <div className="marquee-wrap" aria-hidden="true">
+          <div className="marquee-track">
+            {[...marqueeItems, ...marqueeItems].map((item, i) => (
+              <span key={i} className="marquee-item">
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* LIVE SYSTEM ARCHITECTURE VISUALIZER */}
+        <section id="pipeline">
+          <div className="sec-head">
+            <div>
+              <div className="sec-eyebrow">01 / Interactive System Flow</div>
+              <h2>How I Architect Full-Stack Applications</h2>
+              <p className="sec-sub">
+                Click any node in the pipeline to inspect real code and schemas from my GitHub repositories.
+              </p>
+            </div>
+          </div>
+
+          <div className="pipeline-rail">
+            {architectureNodes.map((node) => (
+              <button
+                key={node.id}
+                type="button"
+                className={`pipe-node ${activePipe === node.id ? 'active' : ''}`}
+                onClick={() => setActivePipe(node.id)}
+              >
+                <div className="pipe-step">STEP {node.step}</div>
+                <div className="pipe-title">{node.title}</div>
+                <div className="pipe-sub">{node.subtitle}</div>
+              </button>
+            ))}
+          </div>
+
+          <div className="pipe-detail">
+            <div>
+              <span className="cat-badge">SOURCE: {activePipeNode.repo}</span>
+              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', margin: '12px 0 8px' }}>
+                {activePipeNode.title} — {activePipeNode.subtitle}
+              </h3>
+              <p style={{ color: 'var(--text-muted)', margin: '0 0 16px' }}>{activePipeNode.summary}</p>
+              <a href={profile.github} target="_blank" rel="noreferrer" className="btn btn-outline">
+                Inspect Full Code on GitHub ↗
+              </a>
+            </div>
+            <pre className="code-panel">
+              <code>{activePipeNode.code}</code>
+            </pre>
           </div>
         </section>
 
@@ -236,10 +369,10 @@ export default function App() {
         <section id="capabilities">
           <div className="sec-head">
             <div>
-              <div className="sec-eyebrow">01 / Engineering Matrix</div>
+              <div className="sec-eyebrow">02 / Engineering Matrix</div>
               <h2>Full-Stack & CS Capabilities</h2>
               <p className="sec-sub">
-                Combining MERN web engineering with relational SQL, OOPS design, and DSA fundamentals.
+                Switch between <strong>MERN Stack Mode</strong> and <strong>Software Engineer Mode</strong> in the header anytime.
               </p>
             </div>
           </div>
@@ -266,10 +399,10 @@ export default function App() {
         <section id="terminal">
           <div className="sec-head">
             <div>
-              <div className="sec-eyebrow">02 / Interactive Shell</div>
+              <div className="sec-eyebrow">03 / Interactive Shell</div>
               <h2>Inspect Profile via CLI</h2>
               <p className="sec-sub">
-                Click a quick command below or type <code>help</code> to explore verified test results and skills.
+                Run <code>tests</code>, <code>skills</code>, or <code>education</code> directly inside the terminal.
               </p>
             </div>
           </div>
@@ -282,7 +415,7 @@ export default function App() {
                 <span className="tl green" />
               </div>
               <span className="terminal-title">karthik@chennai:~/portfolio — bash</span>
-              <span className="terminal-title">Node v22</span>
+              <span className="terminal-title">10/10 Tests Pass</span>
             </div>
 
             <div className="terminal-chips">
@@ -325,10 +458,10 @@ export default function App() {
         <section id="projects">
           <div className="sec-head">
             <div>
-              <div className="sec-eyebrow">03 / Selected Work</div>
+              <div className="sec-eyebrow">04 / Selected Work</div>
               <h2>Projects & Architecture Inspector</h2>
               <p className="sec-sub">
-                Toggle between <strong>Overview</strong> and <strong>Architecture</strong> on each card to inspect APIs & schemas.
+                Prioritized automatically for <strong>{currentMode.label}</strong>. Toggle <strong>Architecture</strong> to inspect routes.
               </p>
             </div>
 
@@ -351,13 +484,17 @@ export default function App() {
           <div className="projects-grid">
             {filteredProjects.map((project) => {
               const mode = cardModes[project.id] || 'overview';
+              const isPriority = currentMode.priorityCategories.includes(project.category);
               return (
-                <article key={project.id} className="project-card">
+                <article key={project.id} className={`project-card ${isPriority ? 'priority-match' : ''}`}>
                   <div>
                     <div className="project-meta">
-                      <span className="cat-badge">
-                        {project.category} • {project.year}
-                      </span>
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <span className="cat-badge">
+                          {project.category} • {project.year}
+                        </span>
+                        {isPriority && <span className="match-badge">TOP MATCH</span>}
+                      </div>
                       <div className="mode-switch">
                         <button
                           type="button"
@@ -432,7 +569,7 @@ export default function App() {
         <section id="education">
           <div className="sec-head">
             <div>
-              <div className="sec-eyebrow">04 / Academic Foundation</div>
+              <div className="sec-eyebrow">05 / Academic Foundation</div>
               <h2>Education & Certifications</h2>
             </div>
           </div>
@@ -475,9 +612,9 @@ export default function App() {
         <section id="contact">
           <div className="sec-head">
             <div>
-              <div className="sec-eyebrow">05 / Connect</div>
+              <div className="sec-eyebrow">06 / Connect</div>
               <h2>Let&apos;s Build Together</h2>
-              <p className="sec-sub">Open for Software Engineer & Full-Stack MERN Developer interviews.</p>
+              <p className="sec-sub">Open immediately for Software Engineer & Full-Stack MERN Developer interviews.</p>
             </div>
           </div>
 
@@ -554,6 +691,16 @@ export default function App() {
         </div>
       </footer>
 
+      {/* Floating Bottom Glass Dock */}
+      <nav className="floating-dock" aria-label="Floating section dock">
+        <a href="#top" className="dock-link">Home</a>
+        <a href="#pipeline" className="dock-link">Flow</a>
+        <a href="#terminal" className="dock-link">CLI</a>
+        <a href="#projects" className="dock-link">Projects</a>
+        <a href="#contact" className="dock-link">Contact</a>
+      </nav>
+
+      {/* Quick Jump Modal */}
       {cmdOpen && (
         <div className="modal-backdrop" onClick={() => setCmdOpen(false)}>
           <div className="cmd-modal" onClick={(e) => e.stopPropagation()}>
@@ -562,17 +709,58 @@ export default function App() {
               <span>ESC to close</span>
             </div>
             {[
-              { id: 'capabilities', label: '01. Engineering Capabilities' },
-              { id: 'terminal', label: '02. Interactive Dev Terminal' },
-              { id: 'projects', label: '03. Projects & Architecture Inspector' },
-              { id: 'education', label: '04. Education & Certifications' },
-              { id: 'contact', label: '05. Contact & Links' },
+              { id: 'pipeline', label: '01. Interactive System Architecture Flow' },
+              { id: 'capabilities', label: '02. Engineering Capabilities' },
+              { id: 'terminal', label: '03. Interactive Dev Terminal' },
+              { id: 'projects', label: '04. Projects & Architecture Inspector' },
+              { id: 'education', label: '05. Education & Certifications' },
+              { id: 'contact', label: '06. Contact & Links' },
             ].map((item) => (
               <button key={item.id} type="button" className="cmd-item" onClick={() => jumpTo(item.id)}>
                 <span>{item.label}</span>
                 <span>↵</span>
               </button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Quick Resume Snapshot Modal */}
+      {resumeOpen && (
+        <div className="modal-backdrop" onClick={() => setResumeOpen(false)}>
+          <div className="resume-modal" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <div>
+                <div className="sec-eyebrow">ATS Snapshot • {currentMode.label}</div>
+                <h3 style={{ fontFamily: 'var(--font-display)', margin: 0 }}>{profile.name}</h3>
+              </div>
+              <button type="button" className="theme-btn" onClick={() => setResumeOpen(false)}>
+                Close [ESC]
+              </button>
+            </div>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 0 }}>
+              {profile.location} | {profile.phone} | {profile.email}
+            </p>
+            <p style={{ fontSize: '0.92rem' }}>{currentMode.summary}</p>
+            <div className="arch-box" style={{ marginBottom: 14 }}>
+              <div className="arch-title">VERIFIED GITHUB REPOSITORIES</div>
+              {projects.slice(0, 4).map((p) => (
+                <div key={p.id} className="arch-item">
+                  <strong>{p.title}</strong> — {p.subtitle} ({p.stack.slice(0, 4).join(', ')})
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 14 }}>
+              <strong style={{ color: 'var(--text)' }}>Education:</strong> {education.degree}, {education.institution} ({education.period}) — CGPA {education.cgpa}
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <a href={profile.github} target="_blank" rel="noreferrer" className="btn btn-primary">
+                Open GitHub Profile ↗
+              </a>
+              <button type="button" className="btn btn-outline" onClick={copyEmail}>
+                {copied ? 'Email Copied!' : 'Copy Email'}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,27 +1,139 @@
 export const profile = {
   name: 'Karthikeyan M',
   handle: 'karthikesavan2004',
-  brand: 'KM // DEV',
-  roles: [
-    'MERN Stack Developer',
-    'Full-Stack Software Engineer',
-    'SQL & OOPS Problem Solver',
-    'React & Node.js Builder',
-  ],
+  brand: 'KM // 2026',
   location: 'Chennai, Tamil Nadu, India',
+  coords: '13.0827° N, 80.2707° E',
   phone: '+91 9342880040',
   email: 'karthikesavan23@gmail.com',
   linkedin: 'https://www.linkedin.com/in/karthikeyan-m-287223368',
   github: 'https://github.com/karthikesavan2004',
-  summary:
-    '2025 B.E. Computer Science graduate (CGPA: 7.06) crafting full-stack MERN applications, JWT-secured REST APIs, normalized 3NF SQL schemas, and clean OOPS architectures backed by automated test suites.',
 };
+
+export const recruiterModes = {
+  mern: {
+    id: 'mern',
+    label: 'MERN Stack Mode',
+    badge: 'MongoDB • Express • React • Node',
+    roles: ['MERN Stack Developer', 'React & Node.js Engineer', 'Full-Stack Web Builder'],
+    summary:
+      '2025 B.E. CSE graduate (CGPA: 7.06) specializing in MongoDB, Express.js, React.js, and Node.js. Built JWT-secured REST APIs, role-based access control, paginated catalogs, and Kanban workflows with automated API tests.',
+    priorityCategories: ['MERN', 'Frontend'],
+  },
+  swe: {
+    id: 'swe',
+    label: 'Software Engineer Mode',
+    badge: 'DSA • OOPS • SQL • MERN',
+    roles: ['Software Engineer (Fresher)', 'JavaScript & Java Problem Solver', 'Full-Stack & SQL Developer'],
+    summary:
+      '2025 B.E. CSE graduate (CGPA: 7.06) with strong foundations in Data Structures & Algorithms, 4 OOPS pillars, 3NF MySQL relational design, SDLC, and full-stack web engineering backed by 10/10 passing automated tests.',
+    priorityCategories: ['SQL & OOPS', 'DSA & SQL', 'MERN'],
+  },
+};
+
+export const marqueeItems = [
+  'REACT.JS',
+  'NODE.JS',
+  'EXPRESS.JS',
+  'MONGODB + MONGOOSE',
+  'MYSQL 3NF + JOINS',
+  'JWT + BCRYPT RBAC',
+  'OOPS 4 PILLARS',
+  'DSA + ALGORITHMS',
+  '10/10 AUTOMATED TESTS',
+  'SDLC + GIT WORKFLOWS',
+];
 
 export const metrics = [
   { value: '2025', label: 'B.E. CSE Graduate', accent: 'emerald' },
   { value: '7.06', label: 'CGPA / 10', accent: 'amber' },
-  { value: '10/10', label: 'Automated Tests Passing', accent: 'emerald' },
-  { value: '4+', label: 'Live GitHub Repos', accent: 'amber' },
+  { value: '10/10', label: 'Tests Passing', accent: 'emerald' },
+  { value: '5', label: 'GitHub Repos', accent: 'amber' },
+];
+
+export const architectureNodes = [
+  {
+    id: 'client',
+    step: '01',
+    title: 'React Client',
+    subtitle: 'Vite + Hooks UI',
+    summary: 'Component-driven UI with predictable state, category/priority filters, and debounced/paginated API fetching.',
+    repo: 'freshcart-mern / taskflow-kanban',
+    code: `// React + Fetch with JWT Bearer Header
+const res = await fetch(\`\${API_URL}/api/orders\`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: \`Bearer \${token}\`,
+  },
+  body: JSON.stringify({ items }),
+});`,
+  },
+  {
+    id: 'auth',
+    step: '02',
+    title: 'JWT + RBAC Gate',
+    subtitle: 'Security Middleware',
+    summary: 'Stateless JWT verification paired with Bcrypt password hashing and role guards (customer vs admin / member vs lead).',
+    repo: 'freshcart-mern/backend/src/middleware/auth.js',
+    code: `export function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({
+        error: 'Forbidden: insufficient permissions.'
+      });
+    }
+    return next();
+  };
+}`,
+  },
+  {
+    id: 'api',
+    step: '03',
+    title: 'REST API Layer',
+    subtitle: 'Express + Validation',
+    summary: 'Modular REST endpoints with server-side pagination, status workflow guards, and centralized error middleware.',
+    repo: 'taskflow-kanban/backend/src/app.js',
+    code: `app.patch('/api/tasks/:taskId', requireAuth, (req, res) => {
+  const { status, priority } = req.body || {};
+  if (status && !VALID_STATUSES.includes(status)) {
+    return res.status(400).json({ error: 'Invalid status.' });
+  }
+  const updated = store.updateTask(req.params.taskId, { status, priority });
+  return res.json({ data: updated });
+});`,
+  },
+  {
+    id: 'db',
+    step: '04',
+    title: 'MongoDB & MySQL',
+    subtitle: 'Mongoose + 3NF SQL',
+    summary: 'Indexed Mongoose document schemas for MERN apps alongside 3NF MySQL tables with foreign keys and JOIN queries.',
+    repo: 'student-course-sql-oops/sql/schema.sql',
+    code: `CREATE TABLE enrollments (
+  enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  course_code VARCHAR(16) NOT NULL,
+  CONSTRAINT fk_student FOREIGN KEY (student_id)
+    REFERENCES students(student_id) ON DELETE CASCADE,
+  CONSTRAINT uq_student_course UNIQUE (student_id, course_code)
+);`,
+  },
+  {
+    id: 'tests',
+    step: '05',
+    title: 'Automated Tests',
+    subtitle: 'Node Test Runner',
+    summary: 'End-to-end verification of RBAC 403 blocks, OOPS encapsulation, relational constraints, and DSA edge cases.',
+    repo: 'freshcart-mern & dsa-interview-prep',
+    code: `// Verified across 4 repositories:
+// PASS dsa-interview-prep      (5/5 suites)
+// PASS student-course-sql-oops (3/3 suites)
+// PASS freshcart-mern          (1/1 full flow)
+// PASS taskflow-kanban         (1/1 RBAC flow)
+assert.equal(forbidRes.status, 403);
+assert.equal(order.totalAmount, 360);`,
+  },
 ];
 
 export const bentoCapabilities = [
