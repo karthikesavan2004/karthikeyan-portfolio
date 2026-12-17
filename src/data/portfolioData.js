@@ -15,6 +15,8 @@ export const recruiterModes = {
     id: 'mern',
     label: 'MERN Stack Mode',
     badge: 'MongoDB • Express • React • Node',
+    resumeFile: '/Karthikeyan_M_MERN_Resume.pdf',
+    resumeLabel: 'MERN Stack Developer Resume',
     roles: ['MERN Stack Developer', 'React & Node.js Engineer', 'Full-Stack Web Builder'],
     summary:
       '2025 B.E. CSE graduate (CGPA: 7.06) specializing in MongoDB, Express.js, React.js, and Node.js. Built JWT-secured REST APIs, role-based access control, paginated catalogs, and Kanban workflows with automated API tests.',
@@ -24,6 +26,8 @@ export const recruiterModes = {
     id: 'swe',
     label: 'Software Engineer Mode',
     badge: 'DSA • OOPS • SQL • MERN',
+    resumeFile: '/Karthikeyan_M_Software_Engineer_Resume.pdf',
+    resumeLabel: 'Software Engineer Resume',
     roles: ['Software Engineer (Fresher)', 'JavaScript & Java Problem Solver', 'Full-Stack & SQL Developer'],
     summary:
       '2025 B.E. CSE graduate (CGPA: 7.06) with strong foundations in Data Structures & Algorithms, 4 OOPS pillars, 3NF MySQL relational design, SDLC, and full-stack web engineering backed by 10/10 passing automated tests.',

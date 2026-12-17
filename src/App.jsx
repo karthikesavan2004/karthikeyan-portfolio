@@ -249,14 +249,14 @@ export default function App() {
               <p className="hero-desc">{currentMode.summary}</p>
 
               <div className="hero-cta">
-                <a href="#pipeline" className="btn btn-primary">
-                  Explore Architecture
+                <a href={currentMode.resumeFile} download className="btn btn-primary">
+                  Download Resume (PDF)
                 </a>
                 <button type="button" className="btn btn-amber" onClick={() => setResumeOpen(true)}>
-                  Quick Resume Snapshot
+                  Preview Resume
                 </button>
-                <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-outline">
-                  LinkedIn
+                <a href="#pipeline" className="btn btn-outline">
+                  Architecture Flow
                 </a>
                 <button type="button" className="btn btn-outline" onClick={copyEmail}>
                   {copied ? 'Copied Email!' : 'Copy Email'}
@@ -608,11 +608,56 @@ export default function App() {
           </div>
         </section>
 
+        {/* RESUME HUB (LIVE PDF VIEWER + DOWNLOAD) */}
+        <section id="resume">
+          <div className="sec-head">
+            <div>
+              <div className="sec-eyebrow">06 / ATS Resume Center</div>
+              <h2>View & Download Resume PDF</h2>
+              <p className="sec-sub">
+                Switch between tailored 1-page A4 ATS resumes for <strong>MERN Stack</strong> and <strong>Software Engineer</strong> roles.
+              </p>
+            </div>
+          </div>
+
+          <div className="resume-hub">
+            <div className="resume-toolbar">
+              <div className="role-switcher" role="group" aria-label="Select Resume PDF Version">
+                {Object.values(recruiterModes).map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    className={modeKey === mode.id ? 'active' : ''}
+                    onClick={() => setModeKey(mode.id)}
+                  >
+                    {mode.resumeLabel}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <a href={currentMode.resumeFile} target="_blank" rel="noreferrer" className="btn btn-outline">
+                  Open PDF in Tab ↗
+                </a>
+                <a href={currentMode.resumeFile} download className="btn btn-primary">
+                  Download {currentMode.resumeLabel} (PDF)
+                </a>
+              </div>
+            </div>
+
+            <iframe
+              src={currentMode.resumeFile}
+              title={currentMode.resumeLabel}
+              className="pdf-frame"
+            />
+          </div>
+        </section>
+
         {/* CONTACT */}
         <section id="contact">
           <div className="sec-head">
             <div>
-              <div className="sec-eyebrow">06 / Connect</div>
+              <div className="sec-eyebrow">07 / Connect</div>
               <h2>Let&apos;s Build Together</h2>
               <p className="sec-sub">Open immediately for Software Engineer & Full-Stack MERN Developer interviews.</p>
             </div>
@@ -697,6 +742,7 @@ export default function App() {
         <a href="#pipeline" className="dock-link">Flow</a>
         <a href="#terminal" className="dock-link">CLI</a>
         <a href="#projects" className="dock-link">Projects</a>
+        <a href="#resume" className="dock-link">Resume</a>
         <a href="#contact" className="dock-link">Contact</a>
       </nav>
 
@@ -714,7 +760,8 @@ export default function App() {
               { id: 'terminal', label: '03. Interactive Dev Terminal' },
               { id: 'projects', label: '04. Projects & Architecture Inspector' },
               { id: 'education', label: '05. Education & Certifications' },
-              { id: 'contact', label: '06. Contact & Links' },
+              { id: 'resume', label: '06. View & Download Resume PDF' },
+              { id: 'contact', label: '07. Contact & Links' },
             ].map((item) => (
               <button key={item.id} type="button" className="cmd-item" onClick={() => jumpTo(item.id)}>
                 <span>{item.label}</span>
@@ -725,42 +772,50 @@ export default function App() {
         </div>
       )}
 
-      {/* Quick Resume Snapshot Modal */}
+      {/* Live Resume PDF Modal */}
       {resumeOpen && (
         <div className="modal-backdrop" onClick={() => setResumeOpen(false)}>
           <div className="resume-modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div className="resume-toolbar">
               <div>
-                <div className="sec-eyebrow">ATS Snapshot • {currentMode.label}</div>
-                <h3 style={{ fontFamily: 'var(--font-display)', margin: 0 }}>{profile.name}</h3>
+                <div className="sec-eyebrow">1-Page A4 ATS PDF • {currentMode.label}</div>
+                <h3 style={{ fontFamily: 'var(--font-display)', margin: 0 }}>{currentMode.resumeLabel}</h3>
               </div>
-              <button type="button" className="theme-btn" onClick={() => setResumeOpen(false)}>
-                Close [ESC]
-              </button>
-            </div>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: 0 }}>
-              {profile.location} | {profile.phone} | {profile.email}
-            </p>
-            <p style={{ fontSize: '0.92rem' }}>{currentMode.summary}</p>
-            <div className="arch-box" style={{ marginBottom: 14 }}>
-              <div className="arch-title">VERIFIED GITHUB REPOSITORIES</div>
-              {projects.slice(0, 4).map((p) => (
-                <div key={p.id} className="arch-item">
-                  <strong>{p.title}</strong> — {p.subtitle} ({p.stack.slice(0, 4).join(', ')})
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div className="role-switcher">
+                  {Object.values(recruiterModes).map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      className={modeKey === mode.id ? 'active' : ''}
+                      onClick={() => setModeKey(mode.id)}
+                    >
+                      {mode.id === 'mern' ? 'MERN' : 'SWE'}
+                    </button>
+                  ))}
                 </div>
-              ))}
+                <a href={currentMode.resumeFile} download className="btn btn-primary" style={{ padding: '8px 14px' }}>
+                  Download PDF
+                </a>
+                <a
+                  href={currentMode.resumeFile}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline"
+                  style={{ padding: '8px 12px' }}
+                >
+                  Open Tab ↗
+                </a>
+                <button type="button" className="theme-btn" onClick={() => setResumeOpen(false)}>
+                  Close
+                </button>
+              </div>
             </div>
-            <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 14 }}>
-              <strong style={{ color: 'var(--text)' }}>Education:</strong> {education.degree}, {education.institution} ({education.period}) — CGPA {education.cgpa}
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <a href={profile.github} target="_blank" rel="noreferrer" className="btn btn-primary">
-                Open GitHub Profile ↗
-              </a>
-              <button type="button" className="btn btn-outline" onClick={copyEmail}>
-                {copied ? 'Email Copied!' : 'Copy Email'}
-              </button>
-            </div>
+            <iframe
+              src={currentMode.resumeFile}
+              title={`${currentMode.resumeLabel} Modal`}
+              className="pdf-frame pdf-frame-modal"
+            />
           </div>
         </div>
       )}

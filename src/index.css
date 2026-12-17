@@ -1033,12 +1033,41 @@ section {
 }
 
 .resume-modal {
-  width: min(760px, 100%);
+  width: min(880px, 100%);
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: 20px;
   box-shadow: var(--shadow);
-  padding: 24px;
+  padding: 22px;
+}
+
+.resume-hub {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+.resume-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.pdf-frame-modal {
+  height: 68vh;
 }
 
 .cmd-modal-head {
