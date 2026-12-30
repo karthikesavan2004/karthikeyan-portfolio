@@ -27,7 +27,7 @@ function buildAIReply(question) {
   return 'Strong shortlist match: 2025 B.E. CSE graduate (7.06 CGPA) combining full-stack MERN engineering (React, Node, Express, MongoDB, JWT) with core CS fundamentals (Java, DSA, OOPS, 3NF MySQL) and 10/10 passing automated tests across 4 code repositories.';
 }
 
-export default function AskKarthikAI({ currentMode }) {
+export default function AskKarthikAI() {
   const [aiTab, setAiTab] = useState('matcher');
   const [jdText, setJdText] = useState(jdPresets[0].text);
   const [messages, setMessages] = useState([
@@ -198,8 +198,8 @@ export default function AskKarthikAI({ currentMode }) {
               </div>
 
               <div style={{ marginTop: 14 }}>
-                <a href={currentMode.resumeFile} download={currentMode.resumeName} className="btn btn-primary">
-                  Download Matching Resume (PDF)
+                <a href={profile.resumeFile} download={profile.resumeName} className="btn btn-primary">
+                  Download Resume (PDF)
                 </a>
               </div>
             </div>

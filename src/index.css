@@ -116,30 +116,17 @@ a {
   box-shadow: 0 0 12px var(--primary);
 }
 
-.role-switcher {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  gap: 4px;
-}
-
-.role-switcher button {
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.88rem;
   font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 999px;
-  cursor: pointer;
+  color: var(--text-muted);
 }
 
-.role-switcher button.active {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: #ffffff;
+.nav-links a:hover {
+  color: var(--primary);
 }
 
 .nav-actions {
@@ -978,21 +965,18 @@ a {
   font-family: inherit;
 }
 
-/* Resume Download Vault (Clean Links, Zero Iframe) */
-.resume-cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-
-.resume-card {
+/* Single Resume Download Card */
+.resume-single {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+  border-color: var(--border-strong);
 }
 
-.resume-card h3 {
+.resume-single h3 {
   font-family: var(--font-display);
   margin: 4px 0 6px;
 }
@@ -1122,8 +1106,7 @@ footer {
   .skills-layout,
   .stage-layout,
   .ai-grid,
-  .two-col,
-  .resume-cards {
+  .two-col {
     grid-template-columns: 1fr;
   }
   .pipe-rail {
@@ -1135,7 +1118,7 @@ footer {
 }
 
 @media (max-width: 720px) {
-  .role-switcher,
+  .nav-links,
   .hide-mobile {
     display: none;
   }

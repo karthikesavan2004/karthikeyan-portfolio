@@ -29,14 +29,12 @@ import {
   profile,
   projects,
   radarAxes,
-  recruiterModes,
   skillGroups,
   terminalResponses,
 } from './data/portfolioData.js';
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('km_theme') || 'dark');
-  const [modeKey, setModeKey] = useState('mern');
   const [scrollPct, setScrollPct] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [roleIdx, setRoleIdx] = useState(0);
@@ -56,19 +54,12 @@ export default function App() {
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [formStatus, setFormStatus] = useState('');
 
-  const currentMode = recruiterModes[modeKey];
   const activePipeNode = architectureNodes.find((n) => n.id === activePipe) || architectureNodes[0];
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('km_theme', theme);
   }, [theme]);
-
-  useEffect(() => {
-    setRoleIdx(0);
-    setTypedRole('');
-    setIsDeleting(false);
-  }, [modeKey]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -93,7 +84,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const roles = currentMode.roles;
+    const roles = profile.roles;
     const full = roles[roleIdx % roles.length];
     let pauseTimer;
     const timer = setTimeout(
@@ -115,7 +106,7 @@ export default function App() {
       clearTimeout(timer);
       if (pauseTimer) clearTimeout(pauseTimer);
     };
-  }, [typedRole, isDeleting, roleIdx, currentMode]);
+  }, [typedRole, isDeleting, roleIdx]);
 
   const handlePortraitMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -156,12 +147,6 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const orderedProjects = [...projects].sort((a, b) => {
-    const aPri = currentMode.priorityCategories.includes(a.category) ? 0 : 1;
-    const bPri = currentMode.priorityCategories.includes(b.category) ? 0 : 1;
-    return aPri - bPri;
-  });
-
   const handleContactSubmit = (e) => {
     e.preventDefault();
     const subject = encodeURIComponent(`Interview Inquiry from ${contactForm.name}`);
@@ -185,18 +170,14 @@ export default function App() {
             {profile.brand}
           </a>
 
-          <div className="role-switcher" role="group" aria-label="Recruiter Role Mode">
-            {Object.values(recruiterModes).map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                className={modeKey === mode.id ? 'active' : ''}
-                onClick={() => setModeKey(mode.id)}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <nav className="nav-links" aria-label="Primary Navigation">
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#ai-copilot">AI Match</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#resume">Resume</a>
+            <a href="#contact">Contact</a>
+          </nav>
 
           <div className="nav-actions">
             <button
@@ -216,8 +197,8 @@ export default function App() {
               <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
             </button>
             <a
-              href={currentMode.resumeFile}
-              download={currentMode.resumeName}
+              href={profile.resumeFile}
+              download={profile.resumeName}
               className="btn btn-primary"
               style={{ padding: '8px 14px' }}
             >
@@ -251,12 +232,12 @@ export default function App() {
                 <span style={{ color: 'var(--primary)' }}>|</span>
               </div>
 
-              <p className="hero-summary">{currentMode.summary}</p>
+              <p className="hero-summary">{profile.summary}</p>
 
               <div className="hero-cta">
                 <a
-                  href={currentMode.resumeFile}
-                  download={currentMode.resumeName}
+                  href={profile.resumeFile}
+                  download={profile.resumeName}
                   className="btn btn-primary"
                 >
                   <FileDown size={17} /> Download Resume (PDF)
@@ -356,14 +337,13 @@ export default function App() {
 
         {/* 03 SPLIT PROJECT & CODE STAGE */}
         <ProjectStage
-          projects={orderedProjects}
-          currentMode={currentMode}
+          projects={projects}
           activeFilter={activeFilter}
           setActiveFilter={setActiveFilter}
         />
 
         {/* 04 AI RECRUITER CO-PILOT */}
-        <AskKarthikAI currentMode={currentMode} />
+        <AskKarthikAI />
 
         {/* 05 ARCHITECTURE PIPELINE & TERMINAL */}
         <section id="architecture" className="section">
@@ -454,73 +434,50 @@ export default function App() {
           </div>
         </section>
 
-        {/* 06 DIRECT RESUME DOWNLOAD VAULT + EDUCATION */}
+        {/* 06 DIRECT RESUME DOWNLOAD + EDUCATION */}
         <section id="resume" className="section">
           <div className="section-head">
             <div>
               <span className="eyebrow">06 / RESUME &amp; CREDENTIALS</span>
-              <h2>Direct Resume Downloads &amp; Education</h2>
+              <h2>Download Resume &amp; Education</h2>
               <p className="section-sub">
-                One-click ATS-friendly 1-page A4 PDF downloads tailored for both MERN &amp; Software Engineer roles.
+                1-page A4 ATS-friendly resume covering MERN Stack, SQL, OOPS, DSA, and verified GitHub projects.
               </p>
             </div>
           </div>
 
-          <div className="resume-cards" style={{ marginBottom: 18 }}>
-            <article className="glass-card resume-card">
-              <div>
-                <span className="eyebrow">TAILORED FOR FULL-STACK ROLES</span>
-                <h3>MERN Stack Developer Resume</h3>
-                <p className="muted-text">
-                  Highlights FreshCart MERN, TaskFlow Kanban, CampusCore REST API, MongoDB/Mongoose, JWT RBAC, and React.js.
-                </p>
+          <article className="glass-card resume-single">
+            <div style={{ maxWidth: 660 }}>
+              <span className="eyebrow">1-PAGE A4 ATS RESUME • 2026</span>
+              <h3>Karthikeyan M — Software Engineer &amp; Full-Stack MERN Developer</h3>
+              <p className="muted-text" style={{ marginBottom: 12 }}>
+                Includes FreshCart MERN, TaskFlow Kanban, CampusCore (SQL + OOPS), DSA &amp; SQL Vault (10/10 passing tests), B.E. CSE (7.06 CGPA), and verified certifications.
+              </p>
+              <div className="tag-wrap">
+                <span className="tag">MERN Stack</span>
+                <span className="tag">MySQL 3NF &amp; Joins</span>
+                <span className="tag">OOPS &amp; DSA</span>
+                <span className="tag">10/10 Tests Pass</span>
               </div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <a
-                  href="/Karthikeyan_M_MERN_Resume.pdf"
-                  download="Karthikeyan_M_MERN_Resume.pdf"
-                  className="btn btn-primary"
-                >
-                  <Download size={16} /> Download MERN PDF
-                </a>
-                <a
-                  href="/Karthikeyan_M_MERN_Resume.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline"
-                >
-                  Open Link <ExternalLink size={14} />
-                </a>
-              </div>
-            </article>
-
-            <article className="glass-card resume-card">
-              <div>
-                <span className="eyebrow">TAILORED FOR MNC &amp; SDE ROLES</span>
-                <h3>Software Engineer Resume</h3>
-                <p className="muted-text">
-                  Highlights DSA (Arrays, Linked Lists, Stacks, Sorting), 4 OOPS Pillars, MySQL 3NF &amp; Joins, SDLC, and Testing.
-                </p>
-              </div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <a
-                  href="/Karthikeyan_M_Software_Engineer_Resume.pdf"
-                  download="Karthikeyan_M_Software_Engineer_Resume.pdf"
-                  className="btn btn-primary"
-                >
-                  <Download size={16} /> Download SWE PDF
-                </a>
-                <a
-                  href="/Karthikeyan_M_Software_Engineer_Resume.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline"
-                >
-                  Open Link <ExternalLink size={14} />
-                </a>
-              </div>
-            </article>
-          </div>
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <a
+                href={profile.resumeFile}
+                download={profile.resumeName}
+                className="btn btn-primary"
+              >
+                <Download size={16} /> Download Resume (PDF)
+              </a>
+              <a
+                href={profile.resumeFile}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-outline"
+              >
+                Open Link <ExternalLink size={14} />
+              </a>
+            </div>
+          </article>
 
           <div className="two-col">
             <article className="glass-card">

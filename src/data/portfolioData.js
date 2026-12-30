@@ -7,33 +7,15 @@ export const profile = {
   email: 'karthikesavan23@gmail.com',
   linkedin: 'https://www.linkedin.com/in/karthikeyan-m-287223368',
   github: 'https://github.com/karthikesavan2004',
-};
-
-export const recruiterModes = {
-  mern: {
-    id: 'mern',
-    label: 'MERN Stack Mode',
-    badge: 'MongoDB • Express • React • Node',
-    resumeFile: '/Karthikeyan_M_MERN_Resume.pdf',
-    resumeName: 'Karthikeyan_M_MERN_Resume.pdf',
-    resumeLabel: 'MERN Stack Resume (PDF)',
-    roles: ['MERN Stack Developer', 'Full-Stack Web Engineer', 'React & Node.js Builder'],
-    summary:
-      '2025 B.E. CSE graduate (CGPA: 7.06) specializing in MongoDB, Express.js, React.js, and Node.js. Built JWT-secured REST APIs, RBAC middleware, paginated catalogs, and Kanban workflows backed by automated integration tests.',
-    priorityCategories: ['MERN', 'Frontend'],
-  },
-  swe: {
-    id: 'swe',
-    label: 'Software Engineer Mode',
-    badge: 'DSA • OOPS • SQL • Full-Stack',
-    resumeFile: '/Karthikeyan_M_Software_Engineer_Resume.pdf',
-    resumeName: 'Karthikeyan_M_Software_Engineer_Resume.pdf',
-    resumeLabel: 'Software Engineer Resume (PDF)',
-    roles: ['Software Engineer (Fresher)', 'SQL & OOPS Developer', 'Full-Stack & DSA Problem Solver'],
-    summary:
-      '2025 B.E. CSE graduate (CGPA: 7.06) with strong foundations in Data Structures & Algorithms, 4 OOPS pillars, 3NF MySQL relational design, SDLC, and full-stack web engineering verified with 10/10 passing automated tests.',
-    priorityCategories: ['SQL & OOPS', 'DSA & SQL', 'MERN'],
-  },
+  resumeFile: '/Karthikeyan_M_Resume.pdf',
+  resumeName: 'Karthikeyan_M_Resume.pdf',
+  roles: [
+    'Software Engineer & MERN Developer',
+    'Full-Stack React & Node.js Builder',
+    'SQL, OOPS & DSA Problem Solver',
+  ],
+  summary:
+    '2025 B.E. CSE graduate (CGPA: 7.06) building scalable MERN applications, JWT-secured REST APIs, 3NF MySQL schemas, and clean OOPS architectures verified with 10/10 passing automated tests.',
 };
 
 export const metrics = [

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Code2, Layers, ListChecks } from 'lucide-react';
 
-export default function ProjectStage({ projects, currentMode, activeFilter, setActiveFilter }) {
+export default function ProjectStage({ projects, activeFilter, setActiveFilter }) {
   const filters = ['All', 'MERN', 'SQL & OOPS', 'DSA & SQL', 'Frontend'];
   const visible =
     activeFilter === 'All' ? projects : projects.filter((p) => p.category === activeFilter);
@@ -19,7 +19,7 @@ export default function ProjectStage({ projects, currentMode, activeFilter, setA
             <span className="eyebrow">03 / SELECTED ENGINEERING WORK</span>
             <h2>Interactive Project &amp; Code Stage</h2>
             <p className="section-sub">
-              Prioritized for <strong>{currentMode.label}</strong>. Inspect highlights, API endpoints, and live repository code.
+              Inspect project highlights, API endpoints, and live repository code.
             </p>
           </div>
 
@@ -47,7 +47,6 @@ export default function ProjectStage({ projects, currentMode, activeFilter, setA
           <div className="stage-rail" role="listbox" aria-label="Project list">
             {visible.map((proj, index) => {
               const isSelected = proj.id === activeProject.id;
-              const isMatch = currentMode.priorityCategories.includes(proj.category);
               return (
                 <button
                   key={proj.id}
@@ -61,7 +60,6 @@ export default function ProjectStage({ projects, currentMode, activeFilter, setA
                   <div className="rail-meta">
                     <div className="rail-title-row">
                       <strong>{proj.title}</strong>
-                      {isMatch && <span className="match-tag">TOP MATCH</span>}
                     </div>
                     <span>{proj.subtitle}</span>
                   </div>
