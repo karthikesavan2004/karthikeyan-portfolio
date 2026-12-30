@@ -39,6 +39,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -49,7 +50,7 @@ body {
   line-height: 1.6;
   padding-bottom: 88px;
   transition: background-color 0.25s ease, color 0.25s ease;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -129,6 +130,40 @@ a {
   color: var(--primary);
 }
 
+.mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mobile-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 22px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.mobile-drawer a {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mobile-drawer a:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -191,12 +226,21 @@ a {
 
 /* Glass Card Base */
 .glass-card {
+  min-width: 0;
   background: var(--bg-card);
   backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 22px;
   box-shadow: var(--shadow);
+}
+
+.hero-grid > *,
+.skills-layout > *,
+.stage-layout > *,
+.ai-grid > *,
+.two-col > * {
+  min-width: 0;
 }
 
 /* Hero */
@@ -518,6 +562,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   padding: 5px 10px;
@@ -541,6 +587,8 @@ a {
 /* Segmented Tabs with Framer Motion layoutId */
 .seg-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 4px;
   border-radius: 12px;
   background: var(--bg-card);
@@ -567,7 +615,18 @@ a {
 
 .seg-btn.active {
   color: #ffffff;
+}
+
+.seg-btn.active:not(:has(.seg-pill)) {
   background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+.seg-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  z-index: -1;
 }
 
 /* Split Project Stage */
@@ -712,11 +771,13 @@ a {
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 0.78rem;
+  overflow-wrap: anywhere;
 }
 
 .code-panel {
   margin: 0;
   padding: 16px;
+  max-width: 100%;
   border-radius: 14px;
   background: #060911;
   color: #a7f3d0;
@@ -878,6 +939,7 @@ a {
 
 .chat-form input {
   flex: 1;
+  min-width: 0;
   padding: 11px 14px;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -933,11 +995,21 @@ a {
 }
 
 .cli-box {
+  min-width: 0;
   background: #060911;
   color: #e2e8f0;
   border: 1px solid rgba(56, 189, 248, 0.28);
   border-radius: 20px;
   padding: 18px;
+}
+
+.cli-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .cli-output {
@@ -946,6 +1018,7 @@ a {
   min-height: 150px;
   max-height: 210px;
   overflow-y: auto;
+  overflow-wrap: anywhere;
   margin: 10px 0;
 }
 
@@ -958,6 +1031,7 @@ a {
 
 .cli-form input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
@@ -1117,18 +1191,56 @@ footer {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .nav-links,
   .hide-mobile {
     display: none;
+  }
+  .mobile-menu-btn,
+  .mobile-drawer {
+    display: flex;
   }
   .skills-cards,
   .pipe-rail {
     grid-template-columns: 1fr;
   }
   .floating-dock {
-    width: calc(100% - 24px);
-    justify-content: space-between;
-    overflow-x: auto;
+    width: calc(100% - 20px);
+    justify-content: space-around;
+    padding: 5px 6px;
+  }
+  .dock-link {
+    padding: 6px 8px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 540px) {
+  .container {
+    padding: 0 15px;
+  }
+  .hero {
+    padding: 28px 0 22px;
+  }
+  .section {
+    padding: 36px 0;
+  }
+  .glass-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .hero-title {
+    font-size: clamp(2.1rem, 9vw, 3rem);
+  }
+  .hero-cta .btn {
+    flex: 1 1 140px;
+  }
+  .seg-btn {
+    padding: 6px 9px;
+    font-size: 0.71rem;
+  }
+  .chat-bubble {
+    max-width: 96%;
   }
 }

@@ -26,7 +26,7 @@ export default function SkillRadar({ axes }) {
 
   return (
     <div className="radar-wrap">
-      <svg viewBox={`0 0 ${size} ${size}`} className="radar-svg" role="img" aria-label="Engineering proficiency radar chart">
+      <svg viewBox="-26 -10 352 320" className="radar-svg" role="img" aria-label="Engineering proficiency radar chart">
         {levels.map((lvl) => {
           const pts = axes
             .map((_, idx) => {

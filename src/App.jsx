@@ -10,11 +10,13 @@ import {
   Github,
   Linkedin,
   Mail,
+  Menu,
   Moon,
   Phone,
   Sparkles,
   Sun,
   Terminal,
+  X,
 } from 'lucide-react';
 import profilePhoto from './assets/profile.jpg';
 import NeuralCanvas from './components/NeuralCanvas.jsx';
@@ -45,6 +47,7 @@ export default function App() {
   const [activePipe, setActivePipe] = useState(architectureNodes[0].id);
   const [copied, setCopied] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [termHistory, setTermHistory] = useState([
     { type: 'cmd', text: 'tests' },
@@ -165,6 +168,16 @@ export default function App() {
 
       <header className="navbar">
         <div className="container nav-inner">
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+
           <nav className="nav-links" aria-label="Primary Navigation">
             <a href="#skills">Skills</a>
             <a href="#projects">Projects</a>
@@ -202,6 +215,17 @@ export default function App() {
             </a>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav className="mobile-drawer" aria-label="Mobile Navigation">
+            <a href="#skills" onClick={() => setMobileMenuOpen(false)}>Skills &amp; Radar</a>
+            <a href="#projects" onClick={() => setMobileMenuOpen(false)}>Projects &amp; Code</a>
+            <a href="#ai-copilot" onClick={() => setMobileMenuOpen(false)}>AI JD Match</a>
+            <a href="#architecture" onClick={() => setMobileMenuOpen(false)}>Architecture &amp; CLI</a>
+            <a href="#resume" onClick={() => setMobileMenuOpen(false)}>Resume</a>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)}>Contact</a>
+          </nav>
+        )}
       </header>
 
       <main id="top" className="container">
@@ -379,7 +403,7 @@ export default function App() {
             </div>
 
             <div className="cli-box">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <div className="cli-head">
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: '#38bdf8' }}>
                   <Terminal size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
                   karthik@chennai:~/portfolio
