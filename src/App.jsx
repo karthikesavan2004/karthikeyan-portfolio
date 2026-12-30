@@ -165,11 +165,6 @@ export default function App() {
 
       <header className="navbar">
         <div className="container nav-inner">
-          <a href="#top" className="brand">
-            <span className="brand-dot" />
-            {profile.brand}
-          </a>
-
           <nav className="nav-links" aria-label="Primary Navigation">
             <a href="#skills">Skills</a>
             <a href="#projects">Projects</a>
